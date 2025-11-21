@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku Go - Jogo Moderno</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <div class="container">
+        <header>
+            <h1 class="title">
+                <span class="title-gradient">SUDOKU</span>
+                <span class="subtitle">Go Edition</span>
+            </h1>
+        </header>
+
+        <div class="game-controls">
+            <div class="difficulty-selector">
+                <button class="difficulty-btn active" data-difficulty="easy">Fácil</button>
+                <button class="difficulty-btn" data-difficulty="medium">Médio</button>
+                <button class="difficulty-btn" data-difficulty="hard">Difícil</button>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="newGameBtn" class="btn btn-primary">
+                    <span>Novo Jogo</span>
+                </button>
+                <button id="pauseBtn" class="btn btn-secondary">
+                    <span>Pausar</span>
+                </button>
+                <button id="solveBtn" class="btn btn-secondary">
+                    <span>Resolver</span>
+                </button>
+                <button id="clearBtn" class="btn btn-tertiary">
+                    <span>Limpar</span>
+                </button>
+                <button id="rankingBtn" class="btn btn-tertiary">
+                    <span>Ranking</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="game-stats">
+            <div class="stat-card">
+                <span class="stat-label">Erros</span>
+                <span id="errors" class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Tempo</span>
+                <span id="timer" class="stat-value">00:00</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Preenchido</span>
+                <span id="filled" class="stat-value">0/81</span>
+            </div>
+        </div>
+
+        <div class="board-container">
+            <div id="sudokuBoard" class="sudoku-board"></div>
+        </div>
+
+        <div id="numberSelector" class="number-selector">
+            <button class="number-btn" data-number="1">1</button>
+            <button class="number-btn" data-number="2">2</button>
+            <button class="number-btn" data-number="3">3</button>
+            <button class="number-btn" data-number="4">4</button>
+            <button class="number-btn" data-number="5">5</button>
+            <button class="number-btn" data-number="6">6</button>
+            <button class="number-btn" data-number="7">7</button>
+            <button class="number-btn" data-number="8">8</button>
+            <button class="number-btn" data-number="9">9</button>
+            <button class="number-btn clear-cell" data-number="0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <div id="message" class="message"></div>
+        
+        <!-- Modal de Pausa -->
+        <div id="pauseModal" class="modal">
+            <div class="modal-content">
+                <h2>⏸️ Jogo Pausado</h2>
+                <p>O jogo está pausado. Clique em "Retomar" para continuar.</p>
+                <button id="resumeBtn" class="btn btn-primary">Retomar</button>
+            </div>
+        </div>
+
+        <!-- Modal de Placar -->
+        <div id="scoreModal" class="modal">
+            <div class="modal-content">
+                <h2>🏆 Salvar Pontuação</h2>
+                <p>Parabéns! Você completou o Sudoku!</p>
+                <div class="victory-stats">
+                    <p>Tempo: <span id="scoreTime"></span></p>
+                    <p>Erros: <span id="scoreErrors"></span></p>
+                    <p>Dificuldade: <span id="scoreDifficulty"></span></p>
+                </div>
+                <div class="score-input">
+                    <input type="text" id="playerNameInput" placeholder="Digite seu nome" maxlength="20" />
+                </div>
+                <div class="modal-buttons">
+                    <button id="saveScoreBtn" class="btn btn-primary">Salvar</button>
+                    <button id="skipScoreBtn" class="btn btn-tertiary">Pular</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Vitória -->
+        <div id="victoryModal" class="modal">
+            <div class="modal-content">
+                <h2>🎉 Parabéns!</h2>
+                <p>Você completou o Sudoku!</p>
+                <div class="victory-stats">
+                    <p>Tempo: <span id="victoryTime"></span></p>
+                    <p>Erros: <span id="victoryErrors"></span></p>
+                </div>
+                <button id="playAgainBtn" class="btn btn-primary">Jogar Novamente</button>
+            </div>
+        </div>
+
+        <!-- Modal de Ranking -->
+        <div id="rankingModal" class="modal">
+            <div class="modal-content ranking-content">
+                <h2>🏆 Ranking</h2>
+                <div class="ranking-filters">
+                    <button class="filter-btn active" data-difficulty="all">Todos</button>
+                    <button class="filter-btn" data-difficulty="easy">Fácil</button>
+                    <button class="filter-btn" data-difficulty="medium">Médio</button>
+                    <button class="filter-btn" data-difficulty="hard">Difícil</button>
+                </div>
+                <div class="ranking-table-container">
+                    <table class="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>Pos</th>
+                                <th>Nome</th>
+                                <th>Tempo</th>
+                                <th>Erros</th>
+                                <th>Pontuação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rankingTableBody">
+                            <tr>
+                                <td colspan="5" class="loading">Carregando...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ranking-pagination">
+                    <button id="prevPageBtn" class="btn btn-tertiary" disabled>Anterior</button>
+                    <span id="pageInfo">Página 1</span>
+                    <button id="nextPageBtn" class="btn btn-tertiary">Próxima</button>
+                </div>
+                <button id="closeRankingBtn" class="btn btn-primary">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
